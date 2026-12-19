@@ -15,12 +15,15 @@ function toISOTime(time?: string): string | undefined {
   const hourMatch = time.match(/(\d+)\s*hr/i);
   const minuteMatch = time.match(/(\d+)\s*mins?/i);
 
+  // No-cook recipes have a real zero-minute duration; missing or invalid input does not.
+  if (!hourMatch && !minuteMatch) return undefined;
+
   let totalMinutes = 0;
 
   if (hourMatch) totalMinutes += parseInt(hourMatch[1], 10) * 60;
   if (minuteMatch) totalMinutes += parseInt(minuteMatch[1], 10);
 
-  return totalMinutes > 0 ? `PT${totalMinutes}M` : undefined;
+  return `PT${totalMinutes}M`;
 }
 
 function ozToG(oz: number): string {
