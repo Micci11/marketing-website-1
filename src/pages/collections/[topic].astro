@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+export function getStaticPaths() {
+  const collections: [string, string, string, string[]][] = [
+  [
+    "high-protein-desserts",
+    "High-Protein Desserts",
+    "Choose a single-serve cheesecake for a quiet evening or bake a tray of blondies to share. Check the recipe cards for serving sizes and ingredient swaps.",
+    [
+      "high-protein-cottage-cheese-cheesecake",
+      "high-protein-blondies",
+      "high-protein-brownies",
+      "carrot-cake-cream-cheese-frosting",
+      "chocolate-chip-protein-cookies"
+    ]
+  ],
+  [
+    "high-protein-meal-prep",
+    "High-Protein Meal Prep",
+    "Start with overnight oats or an egg bake for breakfast. For dinner, choose a chicken and rice bowl or a cheesy pesto bake. Each recipe gives you its own batch size.",
+    [
+      "high-protein-breakfast-egg-bake-meal-prep",
+      "tiramisu-protein-overnight-oats",
+      "korean-bbq-chicken-and-sticky-rice",
+      "sweet-chilli-popcorn-chicken-meal-prep",
+      "cheesy-chicken-broccoli-pesto-bake"
+    ]
+  ],
+  [
+    "high-protein-soups",
+    "High-Protein Soups",
+    "With 15 minutes to spare, try the creamy tomato soup. If you have an hour, roast the broccoli for a deeper flavor and blend it with feta and white beans.",
+    [
+      "high-protein-creamy-tomato-soup",
+      "roasted-broccoli-feta-protein-soup"
+    ]
+  ]
+];
+  return collections.map(([topic, title, description, slugs]) => ({
+    params: { topic }, props: { title, description, slugs },
+  }));
+}
+
+interface Props { title: string; description: string; slugs: string[] }
+const { title, description, slugs } = Astro.props;
+const recipes = (await getCollection('recipes'))
+  .filter(({ data }) => data.verdict === 'Works' && data.slug && slugs.includes(data.slug))
+  .sort((a,b) => slugs.indexOf(a.data.slug || '') - slugs.indexOf(b.data.slug || ''));
+---
+<BaseLayout title={title + ' | CraveSmart'} description={description} image={recipes[0]?.data.coverImage}>
+  <section class="mx-auto max-w-5xl px-4 py-16">
+    <a href="/recipes/" class="underline">All recipes</a>
+    <h1 class="font-heading font-bold text-5xl my-6">{title}</h1>
+    <p class="max-w-3xl text-xl mb-10">{description}</p>
+    <div class="grid gap-10 md:grid-cols-2">
+      {recipes.map(({data}) => (
+        <a href={'/recipes/' + data.slug}>
+          {data.coverImage && <img src={data.coverImage} alt={data.coverAlt || data.title} width="720" height="480" class="w-full aspect-[3/2] object-cover rounded-xl" />}
+          <h2 class="text-2xl font-bold font-heading mt-4 mb-2">{data.title}</h2>
+          <p>{data.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
