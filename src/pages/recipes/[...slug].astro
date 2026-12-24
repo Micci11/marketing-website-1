@@ -142,6 +142,16 @@ const {
 const primaryMealType = mealType?.[0];
 const currentSlug = entry.data.slug;
 
+const searchTitles: Record<string, string> = {
+  'ginger-scallion-turkey-dumpling-lasagna': 'Dumpling Lasagna Recipe with Ginger-Scallion Turkey',
+  'chocolate-chip-protein-cookies': 'Chocolate Chip Protein Cookies Recipe',
+  'tzatziki-cucumber-chicken-salad': 'Cucumber Chicken Salad with Tzatziki Dressing',
+  'high-protein-cottage-cheese-cheesecake': 'High-Protein Cottage Cheese Cheesecake (Single Serve)',
+  'roasted-broccoli-feta-protein-soup': 'Roasted Broccoli Feta Soup with White Beans',
+  'high-protein-creamy-tomato-soup': 'High-Protein Tomato Soup with Cottage Cheese',
+  'carrot-cake-cream-cheese-frosting': 'High-Protein Carrot Cake with Cream Cheese Frosting',
+};
+
 const allIngredients = [
   ...(ingredients || []),
   ...(ingredientsDry || []),
@@ -158,7 +168,8 @@ const recipeSchema = {
   "@type": "Recipe",
   name: title,
   description,
-  image: coverImage ? [coverImage] : undefined,
+  image: coverImage ? [new URL(coverImage, Astro.site || Astro.url).href] : undefined,
+  recipeCategory: primaryMealType,
   datePublished: pubDate?.toISOString(),
   recipeYield: yieldLabel || (servings ? `${servings} ${servings === 1 ? 'serving' : 'servings'}` : undefined),
   prepTime: toISOTime(prepTime),
@@ -224,7 +235,7 @@ const relatedRecipes = allRecipes
 ---
 
 <BaseLayout
-  title={`${title} | CraveSmart`}
+  title={`${searchTitles[currentSlug] ?? title} | CraveSmart`}
   description={description || "A macro-aware recipe that satisfies cravings smartly."}
   image={coverImage}
   canonical={`/recipes/${currentSlug}`}
